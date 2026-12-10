@@ -14,7 +14,7 @@ $this->params['meta_description'] = 'Discover NJ Interiors in Bhubaneswar, found
 $this->params['canonical_url'] = Url::to(['/site/about'], true);
 
 $directorPortraitPath = null;
-foreach (['uploads/site/nitesh-jangda.webp', 'uploads/site/nitesh-jangda.jpg', 'uploads/site/director-portrait.webp', 'uploads/site/director-portrait.jpg'] as $candidate) {
+foreach (['uploads/site/nitesh-jangda.webp', 'uploads/site/nitesh-jangda.jpg', 'uploads/site/director-portrait.webp', 'uploads/site/director-portrait.jpg', 'images/nitesh.png'] as $candidate) {
     if (is_file(Yii::getAlias('@app/web/' . $candidate))) {
         $directorPortraitPath = $candidate;
         break;
