@@ -111,7 +111,7 @@ $processSteps = [
              class="md:hidden absolute inset-0 w-full h-full object-cover z-0"
              aria-hidden="true">
 
-        <!-- Scroll-Scrubbed Canvas -->
+        <!-- Scroll-Scrubbed Canvas (Unfiltered Original Frames) -->
         <canvas id="scroll-hero-canvas"
                 class="absolute inset-0 w-full h-full block z-[1]"
                 data-desktop-base="<?= Html::encode($desktopSeqBaseUrl) ?>"
@@ -120,9 +120,6 @@ $processSteps = [
                 data-mobile-frames="<?= $mobileFrameCount ?>"
                 data-version="<?= (int) @filemtime(Yii::getAlias('@app/web/images/walkthrough-desktop-poster.webp')) ?>"
                 aria-hidden="true"></canvas>
-
-        <!-- Subtle Dark Overlay for Readability -->
-        <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-b from-[#191919]/75 via-[#191919]/45 to-[#191919]/85"></div>
 
         <!-- Scroll-Synced Editorial Captions (Hero + 4 Philosophy Pillars) -->
         <div class="relative z-20 w-full h-full max-w-5xl mx-auto">

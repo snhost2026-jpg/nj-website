@@ -137,6 +137,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             targetFrame = Math.min(Math.max(Math.round(progress * (totalFrames - 1)), 0), totalFrames - 1);
+            if (typeof syncWindowFrames === 'function') {
+                syncWindowFrames(targetFrame);
+            }
             if (!animating) {
                 animating = true;
                 lastTimestamp = 0;
@@ -144,8 +147,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        // Multi-pass priority order: sparse keyframes across full timeline first, then fill in-between
-        const buildPriorityQueue = (total) => {
+        let syncWindowFrames = null;
+
+        // Multi-pass priority order for compact sequences
+        const buildPriorityQueue = (total, stepList = [32, 12, 4, 2, 1]) => {
             const seen = new Uint8Array(total);
             const order = [];
             const push = (i) => {
@@ -156,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             push(0);
             push(total - 1);
-            for (const step of [12, 4, 2, 1]) {
+            for (const step of stepList) {
                 for (let i = 0; i < total; i += step) push(i);
             }
             return order;
@@ -185,12 +190,14 @@ document.addEventListener('DOMContentLoaded', () => {
             targetFrame = 0;
             lastDrawnFrame = -1;
 
+            const isAnchor = (idx) => idx === 0 || idx === totalFrames - 1 || idx % 10 === 0;
+
             const loadFrame = (idx) => {
                 if (token !== preloadToken || frames[idx]) return;
                 const img = new Image();
                 const num = String(idx + 1).padStart(3, '0');
                 const markReady = () => {
-                    if (token !== preloadToken) return;
+                    if (token !== preloadToken || frames[idx] !== img) return;
                     loaded[idx] = true;
                     const rounded = Math.round(currentFrame);
                     if (idx === rounded || (lastDrawnFrame === -1 && idx === 0)) {
@@ -208,17 +215,54 @@ document.addEventListener('DOMContentLoaded', () => {
                 frames[idx] = img;
             };
 
-            const queue = buildPriorityQueue(totalFrames);
-            let cursor = 0;
-            const batchSize = isDesktop ? 12 : 10;
-            const loadNextBatch = () => {
-                if (token !== preloadToken) return;
-                const end = Math.min(cursor + batchSize, queue.length);
-                for (let i = cursor; i < end; i++) loadFrame(queue[i]);
-                cursor = end;
-                if (cursor < queue.length) setTimeout(loadNextBatch, 45);
-            };
-            loadNextBatch();
+            if (totalFrames > 300) {
+                // Large sequence (e.g. 1,338 frames): pin anchor keyframes across 0-100% + slide a ±90 frame window
+                const anchorQueue = buildPriorityQueue(totalFrames, [40, 10]);
+                let cursor = 0;
+                const loadAnchors = () => {
+                    if (token !== preloadToken) return;
+                    const end = Math.min(cursor + 12, anchorQueue.length);
+                    for (let i = cursor; i < end; i++) loadFrame(anchorQueue[i]);
+                    cursor = end;
+                    if (cursor < anchorQueue.length) setTimeout(loadAnchors, 45);
+                };
+                loadAnchors();
+
+                let lastWindowCenter = -999;
+                syncWindowFrames = (center) => {
+                    if (token !== preloadToken || Math.abs(center - lastWindowCenter) < 12) return;
+                    lastWindowCenter = center;
+                    const start = Math.max(0, center - 75);
+                    const end = Math.min(totalFrames - 1, center + 105);
+                    for (let i = start; i <= end; i++) {
+                        loadFrame(i);
+                    }
+                    // Release non-anchor frames far from current scroll position to keep RAM bounded
+                    const evictMin = Math.max(0, center - 150);
+                    const evictMax = Math.min(totalFrames - 1, center + 150);
+                    for (let i = 0; i < totalFrames; i++) {
+                        if ((i < evictMin || i > evictMax) && !isAnchor(i) && frames[i]) {
+                            frames[i].src = '';
+                            frames[i] = null;
+                            loaded[i] = false;
+                        }
+                    }
+                };
+                syncWindowFrames(0);
+            } else {
+                syncWindowFrames = null;
+                const queue = buildPriorityQueue(totalFrames);
+                let cursor = 0;
+                const batchSize = isDesktop ? 12 : 10;
+                const loadNextBatch = () => {
+                    if (token !== preloadToken) return;
+                    const end = Math.min(cursor + batchSize, queue.length);
+                    for (let i = cursor; i < end; i++) loadFrame(queue[i]);
+                    cursor = end;
+                    if (cursor < queue.length) setTimeout(loadNextBatch, 45);
+                };
+                loadNextBatch();
+            }
         };
 
         resizeCanvas();
