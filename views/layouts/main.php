@@ -67,7 +67,7 @@ if ($settings->hasVerifiedEmail()) {
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="<?= Yii::$app->language ?>" class="h-full">
+<html lang="<?= Yii::$app->language ?>" class="h-full nj-loading">
 <head>
     <meta charset="<?= Yii::$app->charset ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -126,9 +126,34 @@ if ($settings->hasVerifiedEmail()) {
     <script type="application/ld+json"><?= Json::encode($schemaData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 
     <?php $this->head() ?>
+    <noscript><style>#nj-preloader{display:none!important;}html.nj-loading{overflow:auto!important;}</style></noscript>
 </head>
 <body class="min-h-screen bg-[#F5F1E8] text-[#191919] font-sans antialiased flex flex-col">
 <?php $this->beginBody() ?>
+
+    <!-- Architectural Image-Sync Preloader -->
+    <div id="nj-preloader" class="nj-preloader" role="status" aria-live="polite" aria-label="Loading NJ Interiors">
+        <span class="nj-pl-corner nj-pl-corner--tl" aria-hidden="true"></span>
+        <span class="nj-pl-corner nj-pl-corner--tr" aria-hidden="true"></span>
+        <span class="nj-pl-corner nj-pl-corner--bl" aria-hidden="true"></span>
+        <span class="nj-pl-corner nj-pl-corner--br" aria-hidden="true"></span>
+
+        <div class="nj-pl-inner">
+            <div class="nj-pl-emblem">
+                <img src="<?= Yii::getAlias('@web/images/logo.jpeg') ?>" alt="NJ Interiors" loading="eager">
+            </div>
+            <p class="nj-pl-title">NJ <span>Interiors</span></p>
+            <p class="nj-pl-tagline">Crafting Luxury with Care.</p>
+
+            <div class="nj-pl-track" aria-hidden="true">
+                <div id="nj-preloader-bar" class="nj-pl-bar"></div>
+            </div>
+            <p class="nj-pl-meta">
+                <span>Loading Spaces</span>
+                <span id="nj-preloader-pct" class="nj-pl-pct">0%</span>
+            </p>
+        </div>
+    </div>
 
     <!-- Site Header -->
     <?= $this->render('_header') ?>

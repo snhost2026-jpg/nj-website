@@ -556,7 +556,85 @@ $processSteps = [
             </a>
         </div>
 
-        <!-- Category Filters -->
+        <!-- Project Films: cinematic walkthrough reels (lazy-loaded, muted loop in view, click for full player) -->
+        <?php
+        $projectFilms = [
+            ['file' => 'Sequence 08.MP4',  'type' => 'video/mp4',  'title' => 'Residence Walkthrough',      'tag' => 'Film 01 · Residential'],
+            ['file' => 'Sequence 09.webm', 'type' => 'video/webm', 'title' => 'Material & Craft Study',      'tag' => 'Film 02 · Craftsmanship'],
+            ['file' => 'Sequence 10.webm', 'type' => 'video/webm', 'title' => 'Light, Space & Proportion',   'tag' => 'Film 03 · Architecture'],
+        ];
+        $projectFilms = array_values(array_filter($projectFilms, static fn($f) => is_file(Yii::getAlias('@app/web/images/' . $f['file']))));
+        ?>
+        <?php if (!empty($projectFilms)): ?>
+        <div class="mb-14 reveal"
+             x-data="{ open: false, src: '', type: '', title: '',
+                       play(s, t, ti) { this.src = s; this.type = t; this.title = ti; this.open = true; document.body.style.overflow = 'hidden'; this.$nextTick(() => { const v = this.$refs.modalVideo; v.load(); v.play().catch(() => {}); }); },
+                       close() { this.open = false; document.body.style.overflow = ''; const v = this.$refs.modalVideo; v.pause(); v.removeAttribute('src'); v.load(); } }"
+             @keydown.escape.window="open && close()">
+            <div class="flex items-center justify-between mb-5">
+                <span class="nj-kicker">Project Films</span>
+                <span class="text-[11px] uppercase tracking-[0.2em] text-[#918478]">Tap a film to play</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                <?php foreach ($projectFilms as $fi => $film): ?>
+                    <?php
+                    $filmUrl = Yii::getAlias('@web/images/' . rawurlencode($film['file']));
+                    $isLead = ($fi === 0);
+                    ?>
+                    <button type="button"
+                            @click="play('<?= Html::encode($filmUrl) ?>', '<?= Html::encode($film['type']) ?>', '<?= Html::encode($film['title']) ?>')"
+                            class="film-card group relative block text-left rounded-2xl overflow-hidden bg-[#191919] border border-[#918478]/25 <?= $isLead ? 'md:col-span-8 aspect-[16/9]' : 'md:col-span-4 aspect-[16/9] md:aspect-auto' ?>"
+                            aria-label="Play film: <?= Html::encode($film['title']) ?>">
+                        <video class="film-video absolute inset-0 w-full h-full object-cover"
+                               muted loop playsinline preload="none"
+                               data-src="<?= Html::encode($filmUrl) ?>"
+                               aria-hidden="true"></video>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#191919]/85 via-transparent to-transparent pointer-events-none"></div>
+
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-[0.18em] bg-[#191919]/80 text-[#F5F1E8] border border-[#B49A72]/40 backdrop-blur">
+                            <?= Html::encode($film['tag']) ?>
+                        </span>
+
+                        <span class="film-play absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full border border-[#F5F1E8]/60 bg-[#191919]/45 backdrop-blur flex items-center justify-center text-[#FFFFFF] transition-all duration-500 group-hover:bg-[#B49A72] group-hover:border-[#B49A72] group-hover:text-[#191919] group-hover:scale-110">
+                            <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+
+                        <span class="absolute bottom-0 inset-x-0 p-5 sm:p-6">
+                            <span class="block font-editorial text-xl sm:text-2xl font-semibold text-[#FFFFFF]"><?= Html::encode($film['title']) ?></span>
+                            <span class="block mt-1 text-[11px] uppercase tracking-[0.2em] text-[#B49A72]">NJ Interiors · Film Reel</span>
+                        </span>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+
+            <!-- Full Player Modal -->
+            <div x-show="open" x-cloak
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 class="fixed inset-0 z-[130] flex items-center justify-center p-4 sm:p-8 bg-[#191919]/95 backdrop-blur-sm"
+                 role="dialog" aria-modal="true" :aria-label="title">
+                <button type="button" @click="close()"
+                        class="absolute top-5 right-5 p-3 rounded-full bg-white/10 text-[#FFFFFF] hover:bg-[#B49A72] hover:text-[#191919] transition-colors"
+                        aria-label="Close film">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+                <div class="w-full max-w-5xl" @click.away="close()">
+                    <div class="rounded-2xl overflow-hidden border border-[#B49A72]/40 bg-black">
+                        <video x-ref="modalVideo" class="w-full max-h-[78vh]" controls playsinline preload="metadata">
+                            <source :src="src" :type="type">
+                        </video>
+                    </div>
+                    <p class="mt-4 font-editorial text-2xl font-semibold text-[#FFFFFF]" x-text="title"></p>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <?php if (!empty($projectCategories)): ?>
             <div class="flex flex-wrap items-center gap-2.5 mb-10 reveal">
                 <button type="button"

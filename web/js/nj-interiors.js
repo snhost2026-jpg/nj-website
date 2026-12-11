@@ -3,6 +3,91 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // -1. Architectural Preloader: stays visible until all page images + initial hero frames finish loading
+    const preloaderEl = document.getElementById('nj-preloader');
+    const preloaderBar = document.getElementById('nj-preloader-bar');
+    const preloaderPct = document.getElementById('nj-preloader-pct');
+
+    const preloader = (() => {
+        let total = 0;
+        let done = 0;
+        let finished = false;
+        let armed = false;
+
+        const dismiss = () => {
+            if (finished) return;
+            finished = true;
+            if (preloaderBar) preloaderBar.style.transform = 'scaleX(1)';
+            if (preloaderPct) preloaderPct.textContent = '100%';
+            setTimeout(() => {
+                if (preloaderEl) preloaderEl.classList.add('is-done');
+                document.documentElement.classList.remove('nj-loading');
+            }, 220);
+        };
+
+        const render = () => {
+            if (finished) return;
+            const ratio = total > 0 ? Math.min(done / total, 1) : 1;
+            if (preloaderBar) preloaderBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+            if (preloaderPct) preloaderPct.textContent = `${Math.round(ratio * 100)}%`;
+            if (armed && done >= total) {
+                dismiss();
+            }
+        };
+
+        const trackDomImages = () => {
+            const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+            const imgs = Array.from(document.querySelectorAll('img')).filter((img) => {
+                const src = img.getAttribute('src');
+                if (!src || src.startsWith('data:')) return false;
+                // Skip opposite-breakpoint hero poster that is intentionally hidden
+                if (img.id === 'scroll-hero-poster-desktop' && !isDesktop) return false;
+                if (img.id === 'scroll-hero-poster-mobile' && isDesktop) return false;
+                return true;
+            });
+
+            imgs.forEach((img) => {
+                // Force loading of lazy images so all page images are ready before revealing
+                if (img.loading === 'lazy') {
+                    img.loading = 'eager';
+                }
+                total += 1;
+                if (img.complete) {
+                    done += 1;
+                } else {
+                    let settled = false;
+                    const settle = () => {
+                        if (settled) return;
+                        settled = true;
+                        done += 1;
+                        render();
+                    };
+                    img.addEventListener('load', settle, { once: true });
+                    img.addEventListener('error', settle, { once: true });
+                }
+            });
+            render();
+        };
+
+        return {
+            add(count) {
+                total += count;
+                render();
+            },
+            tick() {
+                done += 1;
+                render();
+            },
+            arm() {
+                trackDomImages();
+                armed = true;
+                render();
+                // Safety fallback so a stalled network request can never lock out the page
+                setTimeout(dismiss, 25000);
+            }
+        };
+    })();
+
     // 0. Responsive Scroll-Transform Hero Walkthrough
     // Desktop (>=768px): 16:9 WebP sequence from 1_aXxm45vO_frames
     // Mobile  (<768px) : 9:16 portrait WebP sequence from mobile-hero-webp
@@ -191,6 +276,15 @@ document.addEventListener('DOMContentLoaded', () => {
             lastDrawnFrame = -1;
 
             const isAnchor = (idx) => idx === 0 || idx === totalFrames - 1 || idx % 10 === 0;
+            const trackedSet = new Set();
+            let initialPreloadActive = true;
+
+            const settlePreloadFrame = (idx) => {
+                if (trackedSet.has(idx)) {
+                    trackedSet.delete(idx);
+                    preloader.tick();
+                }
+            };
 
             const loadFrame = (idx) => {
                 if (token !== preloadToken || frames[idx]) return;
@@ -199,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const markReady = () => {
                     if (token !== preloadToken || frames[idx] !== img) return;
                     loaded[idx] = true;
+                    settlePreloadFrame(idx);
                     const rounded = Math.round(currentFrame);
                     if (idx === rounded || (lastDrawnFrame === -1 && idx === 0)) {
                         drawNearest(rounded, true);
@@ -211,6 +306,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         markReady();
                     }
                 };
+                img.onerror = () => {
+                    settlePreloadFrame(idx);
+                };
                 img.src = `${baseUrl}/frame_${num}.webp` + (version ? `?v=${encodeURIComponent(version)}` : '');
                 frames[idx] = img;
             };
@@ -218,6 +316,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (totalFrames > 300) {
                 // Large sequence (e.g. 1,338 frames): pin anchor keyframes across 0-100% + slide a ±90 frame window
                 const anchorQueue = buildPriorityQueue(totalFrames, [40, 10]);
+                if (initialPreloadActive) {
+                    anchorQueue.forEach((idx) => trackedSet.add(idx));
+                    preloader.add(anchorQueue.length);
+                    initialPreloadActive = false;
+                }
                 let cursor = 0;
                 const loadAnchors = () => {
                     if (token !== preloadToken) return;
@@ -252,6 +355,11 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 syncWindowFrames = null;
                 const queue = buildPriorityQueue(totalFrames);
+                if (initialPreloadActive) {
+                    queue.forEach((idx) => trackedSet.add(idx));
+                    preloader.add(queue.length);
+                    initialPreloadActive = false;
+                }
                 let cursor = 0;
                 const batchSize = isDesktop ? 12 : 10;
                 const loadNextBatch = () => {
@@ -284,7 +392,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Arm preloader after hero sequence (if any) registers its frame count
+    preloader.arm();
+
     // 1. Scroll-based reveal observer
+    // 0b. Project film cards: attach source only near viewport, play muted loop while visible
+    const filmVideos = document.querySelectorAll('.film-video');
+    if (filmVideos.length && 'IntersectionObserver' in window) {
+        const filmReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const filmObs = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                const v = entry.target;
+                if (entry.isIntersecting) {
+                    if (!v.getAttribute('src') && v.dataset.src) {
+                        v.setAttribute('src', v.dataset.src);
+                        v.preload = 'auto';
+                    }
+                    if (!filmReduce) v.play().catch(() => {});
+                } else if (!v.paused) {
+                    v.pause();
+                }
+            });
+        }, { threshold: 0.35, rootMargin: '120px 0px' });
+        filmVideos.forEach((v) => filmObs.observe(v));
+    }
+
     const reveals = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
         const obs = new IntersectionObserver((entries) => {
