@@ -3,6 +3,7 @@
 namespace app\modules\admin\controllers;
 
 use Yii;
+use app\models\ChangePasswordForm;
 use app\models\HeroStyle;
 use app\models\LoginForm;
 use app\models\Project;
@@ -89,6 +90,25 @@ class DefaultController extends Controller
 
         $model->password = '';
         return $this->render('login', [
+            'model' => $model,
+        ]);
+    }
+
+    /**
+     * Change Admin Password (/admin/change-password)
+     */
+    public function actionChangePassword()
+    {
+        /** @var User $user */
+        $user = Yii::$app->user->identity;
+        $model = new ChangePasswordForm($user);
+
+        if (Yii::$app->request->isPost && $model->load(Yii::$app->request->post()) && $model->changePassword()) {
+            Yii::$app->session->setFlash('success', 'Your admin password has been updated successfully.');
+            return $this->refresh();
+        }
+
+        return $this->render('change-password', [
             'model' => $model,
         ]);
     }

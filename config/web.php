@@ -98,6 +98,8 @@ $config = [
 
                 'admin' => 'admin/default/index',
                 'admin/login' => 'admin/default/login',
+                'admin/forgot-password' => 'admin/default/forgot-password',
+                'admin/change-password' => 'admin/default/change-password',
                 'admin/logout' => 'admin/default/logout',
                 'admin/settings' => 'admin/settings/index',
             ],
