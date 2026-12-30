@@ -64,6 +64,14 @@ if ($settings->hasVerifiedPhone()) {
 if ($settings->hasVerifiedEmail()) {
     $schemaData['email'] = $settings->email;
 }
+$sameAs = array_values(array_filter([
+    $settings->facebook_url ?: (Yii::$app->params['brand']['facebookUrl'] ?? null),
+    $settings->instagram_url ?: (Yii::$app->params['brand']['instagramUrl'] ?? null),
+    Yii::$app->params['brand']['youtubeUrl'] ?? null,
+]));
+if (!empty($sameAs)) {
+    $schemaData['sameAs'] = $sameAs;
+}
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>

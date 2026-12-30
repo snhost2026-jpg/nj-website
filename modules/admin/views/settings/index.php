@@ -2,6 +2,7 @@
 
 /** @var yii\web\View $this */
 /** @var app\models\SiteSettings $model */
+/** @var app\models\ChangePasswordForm $passwordModel */
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
@@ -166,5 +167,56 @@ $this->title = 'Global Site & Estimator Settings';
 
         <?php ActiveForm::end(); ?>
 
+    </div>
+
+    <!-- Admin Account Security: Change Password -->
+    <div id="change-password" class="lux-card p-6 sm:p-8 border border-white/10">
+        <div class="mb-5">
+            <span class="text-[10px] uppercase font-bold tracking-[0.2em] text-[#D4AF37] block">ACCOUNT SECURITY</span>
+            <h3 class="text-lg font-serif font-bold text-white mt-1">Change Admin Password</h3>
+            <p class="text-xs text-gray-400 mt-0.5">Update the login password for <strong class="text-white"><?= Html::encode(Yii::$app->user->identity->username ?? 'admin') ?></strong> directly on the server.</p>
+        </div>
+
+        <?php $pwForm = ActiveForm::begin([
+            'id' => 'admin-change-password-form',
+            'options' => ['class' => 'space-y-5 text-xs'],
+        ]); ?>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div>
+                <label class="block uppercase font-bold tracking-wider text-gray-400 mb-2">Current Password *</label>
+                <?= $pwForm->field($passwordModel, 'current_password', ['template' => '{input}{error}'])->passwordInput([
+                    'placeholder' => '••••••••',
+                    'autocomplete' => 'current-password',
+                    'class' => 'w-full bg-[#181818] border border-white/10 rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#D4AF37]'
+                ]) ?>
+            </div>
+
+            <div>
+                <label class="block uppercase font-bold tracking-wider text-gray-400 mb-2">New Password (min 8 chars) *</label>
+                <?= $pwForm->field($passwordModel, 'new_password', ['template' => '{input}{error}'])->passwordInput([
+                    'placeholder' => '••••••••',
+                    'autocomplete' => 'new-password',
+                    'class' => 'w-full bg-[#181818] border border-white/10 rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#D4AF37]'
+                ]) ?>
+            </div>
+
+            <div>
+                <label class="block uppercase font-bold tracking-wider text-gray-400 mb-2">Confirm New Password *</label>
+                <?= $pwForm->field($passwordModel, 'confirm_password', ['template' => '{input}{error}'])->passwordInput([
+                    'placeholder' => '••••••••',
+                    'autocomplete' => 'new-password',
+                    'class' => 'w-full bg-[#181818] border border-white/10 rounded-xl px-4 py-2.5 text-white outline-none focus:border-[#D4AF37]'
+                ]) ?>
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-white/10 flex items-center justify-end">
+            <button type="submit" class="btn-gold py-3 px-8 text-xs uppercase tracking-widest font-bold">
+                Update Password
+            </button>
+        </div>
+
+        <?php ActiveForm::end(); ?>
     </div>
 </div>

@@ -20,6 +20,7 @@ return [
         'mapEmbedUrl' => 'https://www.google.com/maps?q=Bhubaneswar,Odisha,India&output=embed',
         'facebookUrl' => null,
         'instagramUrl' => null,
+        'youtubeUrl' => 'https://youtube.com/@njinterior?si=CSDnX5CNcE3Jo8g8',
     ],
 
     'adminEmail' => '',

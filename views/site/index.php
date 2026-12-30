@@ -571,9 +571,21 @@ $processSteps = [
                        play(s, t, ti) { this.src = s; this.type = t; this.title = ti; this.open = true; document.body.style.overflow = 'hidden'; this.$nextTick(() => { const v = this.$refs.modalVideo; v.load(); v.play().catch(() => {}); }); },
                        close() { this.open = false; document.body.style.overflow = ''; const v = this.$refs.modalVideo; v.pause(); v.removeAttribute('src'); v.load(); } }"
              @keydown.escape.window="open && close()">
-            <div class="flex items-center justify-between mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <span class="nj-kicker">Project Films</span>
-                <span class="text-[11px] uppercase tracking-[0.2em] text-[#918478]">Tap a film to play</span>
+                <div class="flex items-center gap-5">
+                    <span class="text-[11px] uppercase tracking-[0.2em] text-[#918478]">Tap a film to play</span>
+                    <?php if (!empty(Yii::$app->params['brand']['youtubeUrl'])): ?>
+                        <a href="<?= Html::encode(Yii::$app->params['brand']['youtubeUrl']) ?>"
+                           target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#967D56] hover:text-[#191919] transition-colors">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                            </svg>
+                            <span>Watch on YouTube</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5">

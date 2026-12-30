@@ -7,6 +7,7 @@ use yii\helpers\Url;
 
 $settings = SiteSettings::get();
 $services = Service::njExpertiseList();
+$youtubeUrl = Yii::$app->params['brand']['youtubeUrl'] ?? null;
 ?>
 
 <footer class="relative shrink-0 bg-[#191919] text-[#F5F1E8] border-t border-[#B49A72]/25 pt-16 md:pt-24 pb-24 sm:pb-12 overflow-hidden">
@@ -128,7 +129,7 @@ $services = Service::njExpertiseList();
                         </div>
                     <?php endif; ?>
 
-                    <div class="pt-2">
+                    <div class="pt-2 flex flex-col gap-2.5">
                         <?php if ($settings->hasVerifiedWhatsapp()): ?>
                             <a href="<?= $settings->whatsappUrl('Hello Nitesh Jangda & NJ Interiors team, I would like to discuss an interior design project.') ?>"
                                target="_blank" rel="noopener noreferrer"
@@ -139,6 +140,17 @@ $services = Service::njExpertiseList();
                             <a href="<?= Url::to(['/site/contact']) ?>"
                                class="nj-btn-outline-light btn-sm w-full justify-center">
                                 <span>Schedule a Consultation</span>
+                            </a>
+                        <?php endif; ?>
+
+                        <?php if ($youtubeUrl): ?>
+                            <a href="<?= Html::encode($youtubeUrl) ?>"
+                               target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#F5F1E8]/80 hover:text-[#B49A72] transition-colors py-2">
+                                <svg class="w-4 h-4 fill-current text-[#B49A72]" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                </svg>
+                                <span>YouTube · @njinterior</span>
                             </a>
                         <?php endif; ?>
                     </div>

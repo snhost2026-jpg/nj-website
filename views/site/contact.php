@@ -121,6 +121,25 @@ $budgetRanges = Yii::$app->params['budgetRanges'] ?? [];
                             </div>
                         </div>
 
+                        <!-- YouTube Channel -->
+                        <?php if (!empty(Yii::$app->params['brand']['youtubeUrl'])): ?>
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-9 h-9 rounded-xl bg-[#F5F1E8] border border-[#918478]/25 flex items-center justify-center text-[#967D56] shrink-0">
+                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] uppercase tracking-[0.16em] text-[#918478] font-semibold">YouTube</span>
+                                    <a href="<?= Html::encode(Yii::$app->params['brand']['youtubeUrl']) ?>"
+                                       target="_blank" rel="noopener noreferrer"
+                                       class="text-[#191919] hover:text-[#967D56] font-medium transition-colors">
+                                        @njinterior — Studio Films &amp; Walkthroughs
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+
                         <!-- WhatsApp -->
                         <?php if ($settings->hasVerifiedWhatsapp()): ?>
                             <div class="pt-2">
